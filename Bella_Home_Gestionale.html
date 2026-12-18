@@ -111,6 +111,13 @@
   .subsection.navy{background:#eef1f6; border:1px solid #d9dfea;}
   .subsection h4{margin:0 0 14px 0; font-size:12px; letter-spacing:1px; text-transform:uppercase; color:var(--navy); opacity:0.75;}
   .formcard.open{display:block;}
+  .np-box{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:12px 14px;}
+  .np-box-t{font-size:11px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; color:var(--gold-d); margin-bottom:8px;}
+  .np-box dl{margin:0; display:grid; grid-template-columns:auto 1fr; gap:3px 12px; font-size:13.5px;}
+  .np-box dt{color:var(--muted-d);} .np-box dd{margin:0; font-weight:600; color:var(--navy);}
+  .np-persona{font-size:13.5px; color:var(--navy); padding:4px 0; border-bottom:1px dashed var(--line);}
+  .np-persona:last-child{border-bottom:0;}
+  .np-persona small{display:block; color:var(--muted-d); font-size:12px;}
   .formcard h3{margin:0 0 16px 0; font-size:15px; color:var(--navy); font-weight:600;}
   .frow{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px;}
   label{display:block; font-size:10.5px; color:var(--muted-d); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:5px; font-weight:600;}
@@ -249,41 +256,42 @@
           <h3>Nueva compraventa</h3>
 
           <div class="subsection blue">
-            <h4>Inmueble</h4>
-            <div class="frow">
-              <div style="grid-column:1/-1;"><label>Propiedad</label>
-                <select id="np_proprieta" onchange="updatePropietariosFromPropiedad()"><option value="">Selecciona una propiedad...</option></select>
-              </div>
+            <h4>1 · Inmueble (Ref. de Inmovilla)</h4>
+            <p style="margin:-6px 0 12px 0;font-size:12.5px;color:var(--muted-d);">Escribe la Ref. del inmueble en Inmovilla. Los datos del inmueble y del propietario llegan solos.</p>
+            <div class="frow" style="align-items:end;">
+              <div><label>Ref. Inmovilla</label><input id="np_ref" inputmode="numeric" placeholder="Ej. 1234" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('np_btn_ref').click();}"></div>
+              <div><button id="np_btn_ref" class="btn secondary small" style="margin-top:0;" onclick="evitarDobleClick(this, buscarInmuebleInmovilla)">Buscar en Inmovilla</button></div>
             </div>
-            <div class="frow">
-              <div style="grid-column:1/-1;">
-                <label>Propietario(s)</label>
-                <div id="np_propietarios_display" style="padding:10px 12px; background:var(--white); border-radius:8px; font-size:13.5px; color:var(--navy); min-height:20px;">—</div>
-              </div>
+            <div id="np_ref_msg" style="font-size:12.5px;margin-top:4px;"></div>
+            <div id="np_ref_res" class="frow" style="display:none;margin-top:10px;">
+              <div class="np-box"><div class="np-box-t">Inmueble</div><dl id="np_inm_dl"></dl></div>
+              <div class="np-box"><div class="np-box-t">Propietario(s)</div><div id="np_prop_list"></div></div>
             </div>
           </div>
 
           <div class="subsection gold">
-            <h4>Comprador(es)</h4>
+            <h4>2 · Comprador(es)</h4>
+            <p style="margin:-6px 0 12px 0;font-size:12.5px;color:var(--muted-d);">Busca por teléfono. Si ya está en Inmovilla se usa esa ficha; si no, se crea nuevo en Inmovilla.</p>
             <div class="frow" style="align-items:end;">
-              <div><select id="np_acquirente_picker"><option value="">Selecciona un comprador...</option></select></div>
-              <div><button class="btn secondary small" style="margin-top:0;" onclick="addAcquirenteNuevaPratica()">+ Añadir comprador</button></div>
+              <div><label>Teléfono del comprador</label><input id="np_tel" inputmode="tel" placeholder="Ej. 600111222" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('np_btn_tel').click();}"></div>
+              <div><button id="np_btn_tel" class="btn secondary small" style="margin-top:0;" onclick="evitarDobleClick(this, buscarCompradorInmovilla)">Buscar</button></div>
             </div>
-            <div id="np_acquirenti_chips" style="margin:8px 0 0 0; display:flex; flex-wrap:wrap; gap:6px;"></div>
-
-            <div style="text-align:center; margin:14px 0 10px 0; color:var(--muted-d); font-size:12px;">— o bien —</div>
-            <div class="frow">
-              <div><label>Nombre y apellido</label><input id="np_nuevo_comprador_nombre" placeholder="Nombre completo"></div>
-              <div><label>Teléfono</label><input id="np_nuevo_comprador_telefono"></div>
-            </div>
-            <div class="frow">
-              <div><label>Email</label><input id="np_nuevo_comprador_email"></div>
-              <div><label>Idioma</label>
-                <select id="np_nuevo_comprador_lingua"><option value="ES">Español</option><option value="IT">Italiano</option><option value="EN">English</option><option value="FR">Français</option><option value="DE">Deutsch</option></select>
+            <div id="np_tel_res" style="margin-top:6px;"></div>
+            <div id="np_nuevo_box" style="display:none;margin-top:8px;">
+              <div style="font-size:12.5px;margin-bottom:8px;"><span class="badge reservado">nuevo</span> No está en Inmovilla. Completa los datos y se creará allí.</div>
+              <div class="frow">
+                <div><label>Nombre y apellidos</label><input id="np_nuevo_nombre" placeholder="Nombre completo"></div>
+                <div><label>Email</label><input id="np_nuevo_email" type="email"></div>
+              </div>
+              <div class="frow">
+                <div><label>Idioma</label>
+                  <select id="np_nuevo_lingua"><option value="ES">Español</option><option value="IT">Italiano</option><option value="EN">English</option><option value="FR">Français</option><option value="DE">Deutsch</option></select>
+                </div>
+                <div style="display:flex;align-items:end;"><button class="btn secondary small" style="margin-top:0;" onclick="evitarDobleClick(this, crearCompradorInmovilla)">+ Crear en Inmovilla y añadir</button></div>
               </div>
             </div>
-            <button class="btn secondary small" onclick="evitarDobleClick(this, crearCompradorInline)">+ Crear nuevo comprador</button>
-            <div id="np_nuevo_comprador_hint" style="font-size:11px;color:var(--muted-d);margin-top:6px;"></div>
+            <div style="font-size:12px;color:var(--muted-d);margin:10px 0 6px 0;">Compradores de esta compraventa:</div>
+            <div id="np_acquirenti_chips" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
           </div>
 
           <button class="btn" onclick="evitarDobleClick(this, createPratica)">Crear compraventa</button>
@@ -1060,6 +1068,28 @@ async function createProprieta(){
   }catch(e){ showToast('Error: ' + e.message, false); }
 }
 
+// ===== Nueva compraventa desde Inmovilla =====
+// Inmovilla es el archivo maestro: el inmueble y el propietario se leen por Ref.;
+// el comprador se busca por teléfono o se crea en Inmovilla. Al crear la compraventa
+// n8n copia todo en el Portal sin duplicar (se reconoce por el código de Inmovilla).
+let npInmueble = null;      // { ref, cod_ofer, titolo, prezzo, mq, camere, bagni }
+let npPropietarios = [];    // [{ cod_cli, nome, telefono, email, lingua }]
+// selectedAcquirentiNuevaPratica: [{ cod_cli, nome, telefono, lingua }]
+let npTelBuscado = '';
+
+function npEl(tag, txt, attrs){
+  const e = document.createElement(tag);
+  if(txt !== undefined && txt !== null) e.textContent = String(txt);
+  if(attrs) Object.keys(attrs).forEach(k => e.setAttribute(k, attrs[k]));
+  return e;
+}
+function npMsg(id, txt, tipo){
+  const m = document.getElementById(id);
+  m.textContent = txt || '';
+  m.style.color = tipo === 'err' ? 'var(--danger)' : (tipo === 'ok' ? 'var(--success)' : 'var(--muted-d)');
+}
+function npEuro(n){ return n ? Number(n).toLocaleString('es-ES') + ' €' : '—'; }
+
 async function irACompraventaConInmueble(propId){
   mostrarVista('pratiche');
   document.querySelectorAll('nav .item').forEach(x => x.classList.remove('active'));
@@ -1067,115 +1097,167 @@ async function irACompraventaConInmueble(propId){
   if(navItem) navItem.classList.add('active');
   document.getElementById('form-pratica').classList.add('open');
   await populateDropdownsPratica();
-  document.getElementById('np_proprieta').value = propId;
-  updatePropietariosFromPropiedad();
-  showToast('Inmueble creado. Continúa con la compraventa.', true);
+  const prop = proprietaCache.find(p => String(p.id) === String(propId));
+  if(prop && prop.codice_proprieta){
+    document.getElementById('np_ref').value = prop.codice_proprieta;
+    await buscarInmuebleInmovilla();
+  }
 }
 
 async function populateDropdownsPratica(){
-  await loadClienti();
-  await loadProprieta();
-
-  const selProp = document.getElementById('np_proprieta');
-  selProp.innerHTML = '<option value="">Selecciona una propiedad...</option>' +
-    proprietaCache.map(p => `<option value="${p.id}">${p.codice_proprieta||''} - ${p.titolo_indirizzo||''}</option>`).join('');
-  document.getElementById('np_propietarios_display').textContent = '—';
-  document.getElementById('np_nuevo_comprador_nombre').value = '';
-  document.getElementById('np_nuevo_comprador_telefono').value = '';
-  document.getElementById('np_nuevo_comprador_email').value = '';
-  document.getElementById('np_nuevo_comprador_hint').textContent = '';
-
+  npInmueble = null; npPropietarios = []; npTelBuscado = '';
   selectedAcquirentiNuevaPratica = [];
+  ['np_ref','np_tel','np_nuevo_nombre','np_nuevo_email'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('np_nuevo_lingua').value = 'ES';
+  npMsg('np_ref_msg', '');
+  document.getElementById('np_ref_res').style.display = 'none';
+  document.getElementById('np_tel_res').textContent = '';
+  document.getElementById('np_nuevo_box').style.display = 'none';
   renderAcquirentiChipsNuevaPratica();
-  populateAcquirentePickerNuevaPratica();
+  if(!proprietaCache.length){ try{ await loadProprieta(); }catch(e){} }
 }
 
-function populateAcquirentePickerNuevaPratica(){
-  const acquirenti = clientiCache.filter(c => c.ruolo === 'Acquirente');
-  const selAcq = document.getElementById('np_acquirente_picker');
-  selAcq.innerHTML = '<option value="">Selecciona un comprador...</option>' +
-    acquirenti.map(c => `<option value="${c.id}">${c.nome_cognome||''}</option>`).join('');
+async function buscarInmuebleInmovilla(){
+  const ref = document.getElementById('np_ref').value.trim();
+  npInmueble = null; npPropietarios = [];
+  document.getElementById('np_ref_res').style.display = 'none';
+  if(!ref){ npMsg('np_ref_msg', 'Escribe una referencia.', 'err'); return; }
+  npMsg('np_ref_msg', 'Buscando en Inmovilla...');
+  try{
+    const r = await apiGet('bella-inmovilla-immobile?ref=' + encodeURIComponent(ref));
+    if(!r || !r.trovato){
+      npMsg('np_ref_msg', r && r.motivo === 'no_encontrado'
+        ? 'No existe ninguna ficha con la Ref. ' + ref + ' en Inmovilla.'
+        : 'Inmovilla no responde ahora. Inténtalo de nuevo en un momento.', 'err');
+      return;
+    }
+    npInmueble = r.immobile;
+    npPropietarios = r.proprietari || [];
+    const dl = document.getElementById('np_inm_dl'); dl.textContent = '';
+    const filas = [
+      ['Ref.', npInmueble.ref],
+      ['Título', npInmueble.titolo || '—'],
+      ['Hab. / baños', (npInmueble.camere || '—') + ' / ' + (npInmueble.bagni || '—')],
+      ['Superficie', npInmueble.mq ? npInmueble.mq + ' m²' : '—'],
+      ['Precio', npEuro(npInmueble.prezzo)]
+    ];
+    filas.forEach(f => { dl.appendChild(npEl('dt', f[0])); dl.appendChild(npEl('dd', f[1])); });
+    const pl = document.getElementById('np_prop_list'); pl.textContent = '';
+    if(!npPropietarios.length){
+      pl.appendChild(npEl('div', 'Esta ficha no tiene propietario en Inmovilla. Añádelo allí y vuelve a buscar.', { style:'color:var(--danger);font-size:13px;' }));
+      npMsg('np_ref_msg', 'Inmueble encontrado, pero falta el propietario.', 'err');
+    } else {
+      npPropietarios.forEach(p => {
+        const d = npEl('div', p.nome || ('Cliente ' + p.cod_cli), { class:'np-persona' });
+        d.appendChild(npEl('small', [p.telefono, p.email].filter(Boolean).join(' · ') || 'Sin teléfono ni email'));
+        pl.appendChild(d);
+      });
+      npMsg('np_ref_msg', 'Encontrado en Inmovilla. Comprueba que es el inmueble correcto.', 'ok');
+    }
+    document.getElementById('np_ref_res').style.display = 'grid';
+  }catch(e){ npMsg('np_ref_msg', 'Error: ' + e.message, 'err'); }
 }
-function addAcquirenteNuevaPratica(){
-  const sel = document.getElementById('np_acquirente_picker');
-  const id = sel.value;
-  if(!id) return;
-  if(selectedAcquirentiNuevaPratica.some(v => String(v.id)===String(id))) return;
-  const c = clientiCache.find(x => String(x.id)===String(id));
-  selectedAcquirentiNuevaPratica.push({ id, nome: c ? c.nome_cognome : ('Cliente #'+id) });
+
+async function buscarCompradorInmovilla(){
+  const tel = document.getElementById('np_tel').value.replace(/\D/g, '');
+  const box = document.getElementById('np_tel_res'); box.textContent = '';
+  document.getElementById('np_nuevo_box').style.display = 'none';
+  if(tel.length < 6){ box.appendChild(npEl('div', 'Escribe un teléfono válido.', { style:'color:var(--danger);font-size:12.5px;' })); return; }
+  npTelBuscado = tel;
+  box.appendChild(npEl('div', 'Buscando en Inmovilla...', { style:'color:var(--muted-d);font-size:12.5px;' }));
+  try{
+    const r = await apiGet('bella-inmovilla-cliente?telefono=' + encodeURIComponent(tel));
+    box.textContent = '';
+    const lista = (r && r.risultati) || [];
+    if(!lista.length){
+      document.getElementById('np_nuevo_box').style.display = 'block';
+      document.getElementById('np_nuevo_nombre').focus();
+      return;
+    }
+    box.appendChild(npEl('div', lista.length === 1 ? 'Encontrado en Inmovilla:' : 'Hay ' + lista.length + ' fichas con este teléfono. Elige la correcta:', { style:'font-size:12.5px;color:var(--success);margin-bottom:6px;' }));
+    lista.forEach(c => {
+      const fila = npEl('div', null, { class:'np-box', style:'display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;' });
+      const info = npEl('div', c.nome || ('Cliente ' + c.cod_cli), { style:'font-weight:600;color:var(--navy);font-size:13.5px;' });
+      info.appendChild(npEl('small', [c.telefono, c.email].filter(Boolean).join(' · '), { style:'display:block;font-weight:400;color:var(--muted-d);font-size:12px;' }));
+      const b = npEl('button', 'Añadir', { class:'btn secondary small', style:'margin-top:0;' });
+      b.onclick = () => { npAnadirComprador({ cod_cli: c.cod_cli, nome: c.nome, telefono: c.telefono, lingua: c.lingua || 'ES' }); };
+      fila.appendChild(info); fila.appendChild(b); box.appendChild(fila);
+    });
+    const otro = npEl('button', 'No es ninguno: crear nuevo', { class:'btn secondary small', style:'margin-top:2px;' });
+    otro.onclick = () => { document.getElementById('np_nuevo_box').style.display = 'block'; };
+    box.appendChild(otro);
+  }catch(e){ box.textContent = ''; box.appendChild(npEl('div', 'Error: ' + e.message, { style:'color:var(--danger);font-size:12.5px;' })); }
+}
+
+function npAnadirComprador(c){
+  if(npPropietarios.some(p => String(p.cod_cli) === String(c.cod_cli))){ showToast('Esta persona es el propietario del inmueble', false); return; }
+  if(!selectedAcquirentiNuevaPratica.some(v => String(v.cod_cli) === String(c.cod_cli))){
+    selectedAcquirentiNuevaPratica.push(c);
+  }
   renderAcquirentiChipsNuevaPratica();
-  sel.value = '';
+  document.getElementById('np_tel').value = '';
+  document.getElementById('np_tel_res').textContent = '';
+  document.getElementById('np_nuevo_box').style.display = 'none';
+  showToast('Comprador añadido', true);
 }
-function quitarAcquirenteNuevaPratica(id){
-  selectedAcquirentiNuevaPratica = selectedAcquirentiNuevaPratica.filter(v => String(v.id)!==String(id));
+
+async function crearCompradorInmovilla(){
+  const nombre = document.getElementById('np_nuevo_nombre').value.trim();
+  const email = document.getElementById('np_nuevo_email').value.trim();
+  const lingua = document.getElementById('np_nuevo_lingua').value;
+  if(!nombre){ showToast('Escribe nombre y apellidos del comprador', false); return; }
+  if(!npTelBuscado){ showToast('Busca primero el teléfono', false); return; }
+  try{
+    const r = await apiPost('bella-inmovilla-crea-cliente', { nome: nombre, telefono: npTelBuscado, email: email });
+    if(!r || !r.cod_cli) throw new Error('Inmovilla no ha devuelto el código del cliente');
+    npAnadirComprador({ cod_cli: r.cod_cli, nome: r.nome || nombre, telefono: npTelBuscado, lingua: lingua, nuevo: true });
+    document.getElementById('np_nuevo_nombre').value = '';
+    document.getElementById('np_nuevo_email').value = '';
+  }catch(e){ showToast('No se pudo crear el comprador en Inmovilla: ' + e.message, false); }
+}
+
+function quitarAcquirenteNuevaPratica(cod){
+  selectedAcquirentiNuevaPratica = selectedAcquirentiNuevaPratica.filter(v => String(v.cod_cli) !== String(cod));
   renderAcquirentiChipsNuevaPratica();
 }
 function renderAcquirentiChipsNuevaPratica(){
-  const box = document.getElementById('np_acquirenti_chips');
-  box.innerHTML = selectedAcquirentiNuevaPratica.map(v => `<span class="badge disponible" style="display:inline-flex;align-items:center;gap:6px;">${v.nome}<span style="cursor:pointer;" onclick="quitarAcquirenteNuevaPratica('${v.id}')">✕</span></span>`).join('') || '<span style="color:var(--muted-d);font-size:12px;">Ningún comprador añadido</span>';
-}
-
-function updatePropietariosFromPropiedad(){
-  const propId = document.getElementById('np_proprieta').value;
-  const display = document.getElementById('np_propietarios_display');
-
-  if(!propId){ display.textContent = '—'; return; }
-
-  const prop = proprietaCache.find(p => String(p.id) === String(propId));
-  const ids = prop && prop.proprietari_ids ? String(prop.proprietari_ids).split(';').map(s => s.trim()).filter(Boolean) : [];
-  const propietarios = ids.map(id => clientiCache.find(v => String(v.id) === String(id))).filter(Boolean);
-
-  if(!propietarios.length){
-    display.textContent = 'Este inmueble no tiene propietario vinculado. Añádelo primero desde Inmuebles.';
-    display.style.color = 'var(--danger)';
+  const box = document.getElementById('np_acquirenti_chips'); box.textContent = '';
+  if(!selectedAcquirentiNuevaPratica.length){
+    box.appendChild(npEl('span', 'Ningún comprador añadido', { style:'color:var(--muted-d);font-size:12px;' }));
     return;
   }
-  display.style.color = 'var(--navy)';
-  display.textContent = propietarios.map(c => c.nome_cognome).join(', ');
-}
-
-async function crearCompradorInline(){
-  const nombre = document.getElementById('np_nuevo_comprador_nombre').value.trim();
-  const hint = document.getElementById('np_nuevo_comprador_hint');
-  if(!nombre){ showToast('Escribe el nombre del comprador', false); return; }
-  try{
-    const res = await apiPost('bella-clienti-create', {
-      nome_cognome: nombre,
-      ruolo: 'Acquirente',
-      telefono: document.getElementById('np_nuevo_comprador_telefono').value.trim(),
-      email: document.getElementById('np_nuevo_comprador_email').value.trim(),
-      lingua: document.getElementById('np_nuevo_comprador_lingua').value
-    });
-    await loadClienti();
-    populateAcquirentePickerNuevaPratica();
-    const nuevoId = res && res[0] && res[0].id ? res[0].id : (clientiCache.find(c => c.nome_cognome === nombre) || {}).id;
-    if(nuevoId){
-      selectedAcquirentiNuevaPratica.push({ id: nuevoId, nome: nombre });
-      renderAcquirentiChipsNuevaPratica();
-    }
-    document.getElementById('np_nuevo_comprador_nombre').value = '';
-    document.getElementById('np_nuevo_comprador_telefono').value = '';
-    document.getElementById('np_nuevo_comprador_email').value = '';
-    hint.textContent = 'Comprador creado y añadido.';
-    hint.style.color = 'var(--gold-d)';
-  }catch(e){ showToast('Error al crear el comprador: ' + e.message, false); }
+  selectedAcquirentiNuevaPratica.forEach(v => {
+    const chip = npEl('span', (v.nome || ('Cliente ' + v.cod_cli)) + (v.nuevo ? ' (nuevo)' : ''), { class:'badge disponible', style:'display:inline-flex;align-items:center;gap:6px;' });
+    const x = npEl('span', '✕', { style:'cursor:pointer;', title:'Quitar' });
+    x.onclick = () => quitarAcquirenteNuevaPratica(v.cod_cli);
+    chip.appendChild(x); box.appendChild(chip);
+  });
 }
 
 async function createPratica(){
-  const proprieta_id = document.getElementById('np_proprieta').value;
-  if(!proprieta_id){ showToast('Selecciona un inmueble', false); return; }
-  if(!selectedAcquirentiNuevaPratica.length){ showToast('Selecciona o crea al menos un comprador', false); return; }
-  const acquirenti_ids = selectedAcquirentiNuevaPratica.map(v=>v.id).join(';');
-  const prop = proprietaCache.find(p => String(p.id) === String(proprieta_id));
-  const venditori_ids = prop && prop.proprietari_ids ? String(prop.proprietari_ids) : '';
-  if(!venditori_ids){ showToast('Este inmueble no tiene propietario vinculado. Añádelo primero desde Inmuebles.', false); return; }
+  if(!npInmueble){ showToast('Busca primero el inmueble por su Ref. de Inmovilla', false); return; }
+  if(!npPropietarios.length){ showToast('El inmueble no tiene propietario en Inmovilla', false); return; }
+  if(!selectedAcquirentiNuevaPratica.length){ showToast('Añade al menos un comprador', false); return; }
+  let imp;
   try{
-    const res = await apiPost('bella-pratiche-create', { proprieta_id, venditori_ids, acquirenti_ids });
+    const lingue = {};
+    selectedAcquirentiNuevaPratica.forEach(v => { if(v.lingua) lingue[v.cod_cli] = v.lingua; });
+    imp = await apiPost('bella-inmovilla-importa', {
+      ref: npInmueble.ref,
+      acquirenti_cod_cli: selectedAcquirentiNuevaPratica.map(v => v.cod_cli),
+      lingue: lingue
+    });
+    if(!imp || !imp.ok || !imp.proprieta_id) throw new Error('respuesta incompleta');
+  }catch(e){ showToast('No se pudieron copiar los datos de Inmovilla: ' + e.message, false); return; }
+  try{
+    const res = await apiPost('bella-pratiche-create', {
+      proprieta_id: imp.proprieta_id, venditori_ids: String(imp.venditori_ids), acquirenti_ids: String(imp.acquirenti_ids)
+    });
     showToast('Compraventa creada', true);
     const nuevoId = res && res[0] && res[0].id ? res[0].id : null;
     document.getElementById('form-pratica').classList.remove('open');
     if(nuevoId){
-      const cartellaNome = (prop && prop.codice_proprieta ? prop.codice_proprieta : 'BH') + ' - ' + (prop && prop.titolo_indirizzo ? prop.titolo_indirizzo : 'sin titulo');
+      const cartellaNome = 'Ref. ' + imp.codice + ' - ' + (imp.titolo || 'sin titulo');
       try{
         await apiPost('bella-pratiche-crea-cartelle', { id: nuevoId, cartella_nome: cartellaNome });
       }catch(e){ showToast('Compraventa creada, pero no se pudieron crear las carpetas de Drive: ' + e.message, false); }
@@ -1184,6 +1266,7 @@ async function createPratica(){
       }catch(e){ showToast('Compraventa creada, pero no se pudo crear la checklist por defecto: ' + e.message, false); }
     }
     await loadPratiche();
+    try{ await loadProprieta(); }catch(e){}
     if(nuevoId){
       const tutte = await apiGet('bella-pratiche-list');
       const nueva = tutte.find(p => String(p.id) === String(nuevoId));
