@@ -772,12 +772,21 @@ document.querySelectorAll('nav .item').forEach(el => {
   });
 });
 
-const BH_SECRET = 'BellaHome2026!Cvn';
+// La contraseña NO está en esta página: la escribe quien entra y la comprueba n8n
+// (credencial "Bella Auth"). Se guarda solo mientras la pestaña está abierta.
+let BH_KEY = sessionStorage.getItem('bh_key') || '';
+function authHeaders(extra){ return Object.assign({ 'X-Bella-Auth': BH_KEY }, extra || {}); }
+function controlarAcceso(res){
+  if(res.status === 401 || res.status === 403){
+    cerrarSesion();
+    throw new Error('Sesión caducada, vuelve a entrar');
+  }
+  if(!res.ok) throw new Error('HTTP ' + res.status);
+}
 
 async function apiGet(path){
-  const sep = path.includes('?') ? '&' : '?';
-  const res = await fetch(baseUrl() + '/webhook/' + path + sep + 'bella_auth=' + encodeURIComponent(BH_SECRET));
-  if(!res.ok) throw new Error('HTTP ' + res.status);
+  const res = await fetch(baseUrl() + '/webhook/' + path, { headers: authHeaders() });
+  controlarAcceso(res);
   return res.json();
 }
 async function evitarDobleClick(btn, fn){
@@ -797,9 +806,9 @@ async function evitarDobleClick(btn, fn){
 
 async function apiPost(path, body){
   const res = await fetch(baseUrl() + '/webhook/' + path, {
-    method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(Object.assign({}, body, { bella_auth: BH_SECRET }))
+    method:'POST', headers: authHeaders({'Content-Type':'application/json'}), body: JSON.stringify(body)
   });
-  if(!res.ok) throw new Error('HTTP ' + res.status);
+  controlarAcceso(res);
   return res.json();
 }
 
@@ -1671,12 +1680,11 @@ async function caricaDocumentoChecklist(checklistId){
   if(!input.files.length) return;
   const formData = new FormData();
   formData.append('checklist_id', checklistId);
-  formData.append('bella_auth', BH_SECRET);
   formData.append('data', input.files[0]);
   showToast('Subiendo...', true);
   try{
-    const res = await fetch(baseUrl() + '/webhook/bella-upload-documento', { method: 'POST', body: formData });
-    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const res = await fetch(baseUrl() + '/webhook/bella-upload-documento-gestionale', { method: 'POST', headers: authHeaders(), body: formData });
+    controlarAcceso(res);
     showToast('Documento subido', true);
     loadChecklistForDetail(currentPraticaId);
   }catch(e){ showToast('Error al subir: ' + e.message, false); }
@@ -1845,12 +1853,11 @@ async function subeDocumentoEconomico(campo){
   const formData = new FormData();
   formData.append('pratica_id', currentPraticaId);
   formData.append('campo', campo);
-  formData.append('bella_auth', BH_SECRET);
   formData.append('data', input.files[0]);
   showToast('Subiendo...', true);
   try{
-    const res = await fetch(baseUrl() + '/webhook/bella-upload-documento-economico', { method: 'POST', body: formData });
-    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const res = await fetch(baseUrl() + '/webhook/bella-upload-documento-economico', { method: 'POST', headers: authHeaders(), body: formData });
+    controlarAcceso(res);
     showToast('Documento subido', true);
     refreshDocumentiEconomicos();
   }catch(e){ showToast('Error al subir: ' + e.message, false); }
@@ -1968,27 +1975,40 @@ function copiaLink(chi){
 
 function cerrarSesion(){
   sessionStorage.removeItem('bh_authed');
+  sessionStorage.removeItem('bh_key');
+  BH_KEY = '';
   document.getElementById('app').style.display = 'none';
   document.getElementById('loginGate').style.display = 'flex';
   document.getElementById('loginPassword').value = '';
   document.getElementById('loginPassword').focus();
 }
 
-function intentarLogin(){
+async function intentarLogin(){
   const input = document.getElementById('loginPassword').value;
-  if(input === BH_SECRET){
+  const errore = document.getElementById('loginError');
+  if(!input) return;
+  errore.style.display = 'none';
+  let ok = false;
+  try{
+    const res = await fetch(baseUrl() + '/webhook/bella-template-list', { headers: { 'X-Bella-Auth': input } });
+    ok = res.ok;
+  }catch(e){ ok = false; }
+  if(ok){
+    BH_KEY = input;
+    sessionStorage.setItem('bh_key', input);
     sessionStorage.setItem('bh_authed', '1');
     document.getElementById('loginGate').style.display = 'none';
     document.getElementById('app').style.display = '';
     loadHome();
   } else {
-    document.getElementById('loginError').style.display = 'block';
+    errore.textContent = 'Contraseña incorrecta o sin conexión.';
+    errore.style.display = 'block';
     document.getElementById('loginPassword').value = '';
     document.getElementById('loginPassword').focus();
   }
 }
 
-if(sessionStorage.getItem('bh_authed') === '1'){
+if(sessionStorage.getItem('bh_authed') === '1' && BH_KEY){
   document.getElementById('loginGate').style.display = 'none';
   document.getElementById('app').style.display = '';
   loadHome();
