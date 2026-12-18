@@ -111,6 +111,14 @@
   .subsection.navy{background:#eef1f6; border:1px solid #d9dfea;}
   .subsection h4{margin:0 0 14px 0; font-size:12px; letter-spacing:1px; text-transform:uppercase; color:var(--navy); opacity:0.75;}
   .formcard.open{display:block;}
+  .bh-switch{display:inline-flex; align-items:center; gap:7px; cursor:pointer; font-size:11.5px; text-transform:none; letter-spacing:0; margin:0; color:var(--muted-d); user-select:none;}
+  .bh-switch input{position:absolute; opacity:0; width:0; height:0;}
+  .bh-slider{position:relative; width:34px; height:19px; border-radius:20px; background:var(--line); transition:.2s; flex-shrink:0;}
+  .bh-slider::after{content:''; position:absolute; top:2px; left:2px; width:15px; height:15px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.25); transition:.2s;}
+  .bh-switch input:checked + .bh-slider{background:var(--gold);}
+  .bh-switch input:checked + .bh-slider::after{left:17px;}
+  .bh-switch input:focus-visible + .bh-slider{outline:2px solid var(--gold); outline-offset:2px;}
+  .bh-switch input:checked ~ .bh-switch-t{color:var(--navy); font-weight:600;}
   .np-box{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:12px 14px;}
   .np-box-t{font-size:11px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; color:var(--gold-d); margin-bottom:8px;}
   .np-box dl{margin:0; display:grid; grid-template-columns:auto 1fr; gap:3px 12px; font-size:13.5px;}
@@ -1753,9 +1761,25 @@ function renderChecklistColumna(punti){
       <div style="display:flex; gap:6px; margin-top:6px;">
         <input type="file" id="upload-${p.id}" style="display:none;" accept=".pdf,.png,.jpg,.jpeg" onchange="caricaDocumentoChecklist(${p.id})">
         <button class="btn small secondary" style="margin-top:0;" onclick="document.getElementById('upload-${p.id}').click()">Subir</button>
+        ${p.file_link ? '' : `<label class="bh-switch" title="Márcalo si ya has puesto el documento en la carpeta de Drive a mano">
+          <input type="checkbox" ${p.stato === 'Caricato' || p.stato === 'Approvato' ? 'checked' : ''} onchange="marcarDocumentoPresente(${p.id}, this)">
+          <span class="bh-slider"></span><span class="bh-switch-t">Ya está en la carpeta</span>
+        </label>`}
       </div>
     </div>
   `).join('');
+}
+
+async function marcarDocumentoPresente(checklistId, el){
+  el.disabled = true;
+  try{
+    await apiPost('bella-checklist-stato', { checklist_id: checklistId, stato: el.checked ? 'Caricato' : 'Mancante' });
+    showToast(el.checked ? 'Marcado como presente' : 'Marcado como pendiente', true);
+    loadChecklistForDetail(currentPraticaId);
+  }catch(e){
+    el.checked = !el.checked;
+    showToast('Error: ' + e.message, false);
+  }finally{ el.disabled = false; }
 }
 
 async function caricaDocumentoChecklist(checklistId){
