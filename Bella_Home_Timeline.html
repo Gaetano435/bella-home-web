@@ -90,6 +90,12 @@
     padding:16px 36px; font-size:14px; font-weight:700; letter-spacing:0.5px; cursor:pointer;
   }
   .cta:hover{background:var(--navy-2);}
+  .cta.cta-pend{background:#b3261e; color:#fff; box-shadow:0 6px 18px rgba(179,38,30,0.25);}
+  .cta.cta-pend:hover{background:#951f19;}
+  .cta.cta-ok{background:#e6f2ea; color:#2e7d4f;}
+  .javiso{display:inline-block; margin-top:5px; padding:4px 10px; border-radius:12px; font-size:12px; font-weight:700;}
+  .javiso.pend{background:#fdecea; color:#b3261e; border:1px solid #f3b8b3;}
+  .javiso.ok{background:#e6f2ea; color:#2e7d4f; border:1px solid #b9dcc6;}
 
   .docs-top{background:var(--navy); color:var(--ivory); padding:20px 24px 24px 24px; display:flex; align-items:center; gap:14px;}
   .docs-top .logo-sm{width:64px; height:auto; flex-shrink:0;}
@@ -447,7 +453,7 @@ function getSteps(){
   }
 
   steps.push(
-    { key:'documentos', label:'Documentos necesario', detail: docsTotal ? (docsHechos + ' de ' + docsTotal) : '', done: docsTotal>0 && docsHechos===docsTotal, action:'navigate' },
+    { key:'documentos', label:'Documentos necesarios', detail: docsTotal ? (docsHechos + ' de ' + docsTotal + ' entregados') : '', aviso: avisoDocs(), done: docsTotal>0 && docsHechos===docsTotal, action:'navigate' },
     { key:'notario', label:'Firma ante notario', detail:'Escritura notarial', done: p.stato === 'Completata', action:'modal', final:true }
   );
 
@@ -468,6 +474,7 @@ function renderJourney(){
         <div class="jnode"></div>
         <div class="jlabel">${s.label}</div>
         ${s.detail ? `<div class="jdetail">${s.detail}</div>` : ''}
+        ${s.aviso || ''}
         <div class="jchevron">›</div>
       </div>
     `;
@@ -593,10 +600,25 @@ function bhGuia(abrir){
   if(!abrir) localStorage.setItem('bh_guia_cerrada', '1');
 }
 
+// Documentos que tiene que subir el propio cliente (los de la agencia no cuentan)
+function docsPendientesCliente(){ return checklistData.filter(p => p.aporta !== 'Agencia' && !docHecho(p)).length; }
+function docsDelCliente(){ return checklistData.filter(p => p.aporta !== 'Agencia').length; }
+function avisoDocs(){
+  if(!docsDelCliente()) return '';
+  const n = docsPendientesCliente();
+  return n
+    ? `<div class="javiso pend">⚠ Tienes ${n} ${n === 1 ? 'documento' : 'documentos'} por subir</div>`
+    : `<div class="javiso ok">✓ No tienes documentos pendientes por subir</div>`;
+}
 function actualizarCtaDocs(){
-  const pend = checklistData.filter(p => p.aporta !== 'Agencia' && !docHecho(p)).length;
+  const pend = docsPendientesCliente();
   const b = document.getElementById('ctaDocs');
-  if(b) b.textContent = pend ? ('Ver documentos · ' + pend + (pend === 1 ? ' pendiente' : ' pendientes') + ' →') : 'Ver documentos →';
+  if(b){
+    b.classList.toggle('cta-pend', pend > 0);
+    b.classList.toggle('cta-ok', pend === 0 && docsDelCliente() > 0);
+    b.textContent = pend ? ('Subir documentos · ' + pend + (pend === 1 ? ' pendiente' : ' pendientes') + ' →') : (docsDelCliente() ? '✓ Todo entregado · Ver documentos →' : 'Ver documentos →');
+  }
+  if(document.getElementById('journey') && typeof praticaData !== 'undefined' && praticaData) renderJourney();
 }
 
 
