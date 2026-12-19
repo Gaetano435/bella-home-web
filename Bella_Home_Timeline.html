@@ -172,6 +172,33 @@
   .docs-card{max-width:94%;}
   .hero{padding:32px 16px 20px 16px;}
 }
+  .bh-guide{max-width:480px;margin:24px auto 0 auto;padding:0 24px;}
+  .bh-guide-box{border:1px solid #ecdfbd;background:#fbf5e8;border-radius:16px;padding:18px;}
+  .bh-guide-box h3{margin:0 0 10px;font-family:Georgia,serif;font-size:17px;color:var(--navy);}
+  .bh-guide-box ol{margin:0;padding:0;list-style:none;display:grid;gap:10px;}
+  .bh-guide-box li{display:flex;gap:10px;font-size:13.5px;line-height:1.45;color:var(--navy);}
+  .bh-guide-box .nm{width:22px;height:22px;border-radius:50%;background:var(--navy);color:var(--gold);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .bh-guide-box .x{margin-top:12px;font-size:12px;color:var(--muted-d);}
+  .bh-guide-close{background:none;border:0;color:var(--gold-d);font-weight:700;font-size:12.5px;cursor:pointer;padding:6px 0 0 0;}
+  .bh-guide-open{display:block;margin:14px auto 0 auto;background:none;border:0;color:var(--gold-d);font-size:12.5px;font-weight:600;cursor:pointer;text-decoration:underline;}
+  .bh-pagos .fila{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #ece7dc;font-size:13.5px;align-items:center;}
+  .bh-pagos .fila:last-child{border-bottom:none;}
+  .bh-pagos .c{color:var(--navy);font-weight:600;} .bh-pagos .c small{display:block;color:var(--muted-d);font-weight:400;font-size:12px;}
+  .bh-pagos .i{text-align:right;white-space:nowrap;color:var(--navy);font-weight:600;}
+  .bh-pagos .e{display:block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-top:2px;}
+  .bh-pagos .e.ok{color:#2e7d4f;} .bh-pagos .e.pe{color:#8a6410;}
+  .bh-docs-h{font-size:13px;font-weight:700;color:var(--navy);margin:18px 0 10px 0;}
+  .bh-docs-h.need{color:#9c4a3a;}
+  .doc-card.need{border-color:#e7b9ad !important;background:#fdf6f4 !important;}
+  .bh-not-when{background:var(--navy);color:var(--ivory);border-radius:14px;padding:14px 16px;font-size:13.5px;line-height:1.5;}
+  .bh-not-when b{color:var(--gold);}
+  .bh-cal{display:block;width:100%;margin:12px 0 8px 0;background:var(--gold);color:var(--navy);border:0;border-radius:26px;padding:14px;font-size:14px;font-weight:700;cursor:pointer;}
+  .bh-not-list{list-style:none;margin:8px 0 0 0;padding:0;}
+  .bh-not-list li{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid #ece7dc;font-size:14px;color:var(--navy);}
+  .bh-not-list li:last-child{border-bottom:none;}
+  .bh-not-list input{width:22px;height:22px;accent-color:#c9a84c;flex-shrink:0;margin:0;}
+  .bh-not-list small{display:block;color:var(--muted-d);font-size:12px;}
+  .bh-not-list li.ok span{text-decoration:line-through;color:var(--muted-d);}
 </style>
 </head>
 <body>
@@ -214,10 +241,38 @@
       <span class="ref" id="propertyRef">—</span>
     </div>
   </div>
+  <div class="bh-guide" id="bhGuide" style="display:none;">
+    <div class="bh-guide-box">
+      <h3>Cómo funciona esta página</h3>
+      <ol>
+        <li><span class="nm">1</span><span><b>Tu proceso</b>: aquí ves en qué punto está la compraventa, desde la reserva hasta la firma ante notario. Toca cada paso para ver los detalles.</span></li>
+        <li><span class="nm">2</span><span><b>Tus documentos</b>: los que aparecen en rojo los tienes que subir tú. Puedes hacer una foto con el móvil o subir un PDF.</span></li>
+        <li><span class="nm">3</span><span><b>Nosotros nos encargamos del resto</b>: revisamos cada documento y te avisamos si falta algo.</span></li>
+      </ol>
+      <div class="x">Puedes sustituir un documento ya subido, pero no borrarlo. Si tienes cualquier duda, escríbenos.</div>
+      <button class="bh-guide-close" onclick="bhGuia(false)">Entendido, cerrar</button>
+    </div>
+  </div>
+  <button class="bh-guide-open" id="bhGuideOpen" style="display:none;" onclick="bhGuia(true)">¿Cómo funciona esta página?</button>
+
   <div class="journey-section">
     <h2 class="journey-title serif">Tu proceso</h2>
     <p class="journey-sub">Desde la oferta hasta la firma ante notario</p>
     <div class="journey" id="journey"></div>
+  </div>
+
+  <div class="journey-section" id="notariaSection" style="padding-top:8px;">
+    <h2 class="journey-title serif" style="font-size:17px;">Qué traer a la notaría</h2>
+    <p class="journey-sub" style="margin-bottom:14px;">El día de la firma de la escritura</p>
+    <div class="bh-not-when" id="notariaCuando"></div>
+    <button class="bh-cal" id="notariaCal" onclick="notariaCalendario()">🔔 Avisarme el día antes</button>
+    <ul class="bh-not-list" id="notariaLista"></ul>
+    <p style="font-size:12px;color:var(--muted-d);margin-top:10px;">Marca cada cosa cuando la tengas preparada. Las marcas se guardan en este móvil.</p>
+  </div>
+
+  <div class="journey-section" id="pagosSection" style="padding-top:8px; display:none;">
+    <h2 class="journey-title serif" style="font-size:17px;">Calendario de pagos</h2>
+    <div class="bh-pagos" id="pagosLista" style="margin-top:10px;"></div>
   </div>
 
   <div class="journey-section" id="personasSection" style="padding-top:8px;">
@@ -226,7 +281,7 @@
   </div>
 
   <div class="cta-wrap">
-    <button class="cta" onclick="goToDocs()">Ver documentos →</button>
+    <button class="cta" id="ctaDocs" onclick="goToDocs()">Ver documentos →</button>
   </div>
 </div>
 
@@ -325,6 +380,10 @@ async function init(){
 
     renderJourney();
     renderPersonas();
+    renderPagos();
+    renderNotaria();
+    bhGuia(localStorage.getItem('bh_guia_cerrada') !== '1');
+    actualizarCtaDocs();
     return true;
   }catch(e){
     return false;
@@ -525,6 +584,159 @@ function row(k, v){
 }
 function closeModal(){ document.getElementById('modalOverlay').classList.remove('open'); }
 
+function bhEsc(v){ return String(v === undefined || v === null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function docHecho(p){ return p.stato === 'Caricato' || p.stato === 'Approvato'; }
+
+function bhGuia(abrir){
+  document.getElementById('bhGuide').style.display = abrir ? '' : 'none';
+  document.getElementById('bhGuideOpen').style.display = abrir ? 'none' : '';
+  if(!abrir) localStorage.setItem('bh_guia_cerrada', '1');
+}
+
+function actualizarCtaDocs(){
+  const pend = checklistData.filter(p => p.aporta !== 'Agencia' && !docHecho(p)).length;
+  const b = document.getElementById('ctaDocs');
+  if(b) b.textContent = pend ? ('Ver documentos · ' + pend + (pend === 1 ? ' pendiente' : ' pendientes') + ' →') : 'Ver documentos →';
+}
+
+
+const NOTARIA_ESTANDAR = {
+  Venditore: [
+    { t:'DNI / NIE original' },
+    { t:'Escritura de propiedad original' },
+    { t:'Último recibo del IBI' },
+    { t:'Certificado de deuda cero de la comunidad' },
+    { t:'Certificado de eficiencia energética' },
+    { t:'Llaves del inmueble' },
+    { t:'Últimas facturas de luz y agua', n:'Para el cambio de titular' }
+  ],
+  Acquirente: [
+    { t:'DNI / NIE original' },
+    { t:'Cheque bancario o justificante de la transferencia', n:'Por el importe que se paga en la firma' },
+    { t:'Justificantes de la reserva y de las arras' }
+  ]
+};
+function notariaItems(){
+  const p = praticaData;
+  let extra = [];
+  try{ extra = p.notaria_extra ? JSON.parse(p.notaria_extra) : []; }catch(e){ extra = []; }
+  if(!Array.isArray(extra)) extra = [];
+  return (NOTARIA_ESTANDAR[ruolo] || []).concat(extra.filter(x => x && x.t && (x.per === ruolo || x.per === 'Entrambi')));
+}
+function notariaFechaTexto(){
+  const p = praticaData;
+  if(!p.data_firma) return null;
+  const d = new Date(p.data_firma + 'T00:00:00');
+  if(isNaN(d)) return null;
+  let t = d.toLocaleDateString('es-ES', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+  if(p.notaria_hora) t += ', ' + p.notaria_hora;
+  return t;
+}
+function renderNotaria(){
+  const p = praticaData;
+  const fecha = notariaFechaTexto();
+  const lugar = [p.notaio_nome, p.notaio_contatti].filter(Boolean).map(bhEsc).join(' · ');
+  document.getElementById('notariaCuando').innerHTML = fecha
+    ? `Firma ante notario: <b>${bhEsc(fecha)}</b>${lugar ? '<br>' + lugar : ''}`
+    : 'La fecha de la firma todavía no está fijada. Te avisaremos en cuanto la tengamos.';
+  document.getElementById('notariaCal').style.display = fecha ? '' : 'none';
+  const clave = 'bh_notaria_' + praticaId + '_' + ruolo;
+  let marcas = {};
+  try{ marcas = JSON.parse(localStorage.getItem(clave) || '{}'); }catch(e){ marcas = {}; }
+  document.getElementById('notariaLista').innerHTML = notariaItems().map((x, i) => {
+    const k = String(x.t);
+    const ok = !!marcas[k];
+    return `<li class="${ok ? 'ok' : ''}"><input type="checkbox" ${ok ? 'checked' : ''} onchange="notariaMarcar(${i}, this)" aria-label="${bhEsc(x.t)}"><span>${bhEsc(x.t)}${x.n ? `<small>${bhEsc(x.n)}</small>` : ''}</span></li>`;
+  }).join('');
+}
+function notariaMarcar(i, el){
+  const clave = 'bh_notaria_' + praticaId + '_' + ruolo;
+  let marcas = {};
+  try{ marcas = JSON.parse(localStorage.getItem(clave) || '{}'); }catch(e){ marcas = {}; }
+  const it = notariaItems()[i];
+  if(!it) return;
+  if(el.checked) marcas[String(it.t)] = 1; else delete marcas[String(it.t)];
+  localStorage.setItem(clave, JSON.stringify(marcas));
+  el.parentElement.classList.toggle('ok', el.checked);
+}
+// Crea un evento de calendario (.ics) con un aviso el día antes: lo hace sonar el propio móvil
+// Las líneas largas de un .ics se cortan a 74 caracteres (norma del calendario)
+function icsPlegar(linea){
+  const out = []; let resto = linea, primera = true;
+  while(resto.length > (primera ? 74 : 73)){ const n = primera ? 74 : 73; out.push((primera ? '' : ' ') + resto.slice(0, n)); resto = resto.slice(n); primera = false; }
+  out.push((primera ? '' : ' ') + resto);
+  return out.join('\r\n');
+}
+
+function notariaCalendario(){
+  const p = praticaData;
+  if(!p.data_firma) return;
+  const ymd = String(p.data_firma).replace(/-/g, '');
+  const icsEsc = v => String(v || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  const lista = notariaItems().map(x => '- ' + x.t).join('\n');
+  const desc = 'Qué traer a la notaría:\n' + lista + '\n\nBella Home';
+  let inicio, fin, aviso;
+  if(p.notaria_hora && /^\d{2}:\d{2}/.test(p.notaria_hora)){
+    const hm = p.notaria_hora.slice(0, 5).replace(':', '');
+    const h2 = String(Math.min(23, Number(hm.slice(0, 2)) + 1)).padStart(2, '0') + hm.slice(2);
+    inicio = 'DTSTART:' + ymd + 'T' + hm + '00';
+    fin = 'DTEND:' + ymd + 'T' + h2 + '00';
+    aviso = 'TRIGGER:-P1D';
+  } else {
+    inicio = 'DTSTART;VALUE=DATE:' + ymd;
+    fin = '';
+    aviso = 'TRIGGER:-PT14H';
+  }
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Bella Home//Portal//ES','CALSCALE:GREGORIAN','BEGIN:VEVENT',
+    'UID:bh-firma-' + praticaId + '-' + ruolo + '@bellahome.com.es','DTSTAMP:' + stamp, inicio].concat(fin ? [fin] : []).concat([
+    'SUMMARY:' + icsEsc('Firma en notaría · Bella Home'),
+    'LOCATION:' + icsEsc(p.notaio_nome || ''),
+    'DESCRIPTION:' + icsEsc(desc),
+    'BEGIN:VALARM', aviso, 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc('Mañana firmas en notaría. Revisa qué tienes que traer.'), 'END:VALARM',
+    'END:VEVENT','END:VCALENDAR']).map(icsPlegar).join('\r\n');
+  const url = URL.createObjectURL(new Blob([ics], { type:'text/calendar;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = 'firma-notaria-bella-home.ics';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  showToast('Abre el archivo para añadir la firma a tu calendario', true);
+}
+
+function renderPagos(){
+  const p = praticaData;
+  let l = [];
+  try{ l = p.piano_pagamenti ? JSON.parse(p.piano_pagamenti) : []; }catch(e){ l = []; }
+  const sec = document.getElementById('pagosSection');
+  if(!Array.isArray(l) || !l.length){ sec.style.display = 'none'; return; }
+  sec.style.display = '';
+  const fecha = f => { if(!f) return 'Fecha por confirmar'; const d = new Date(f + 'T00:00:00'); return isNaN(d) ? bhEsc(f) : d.toLocaleDateString('es-ES', { day:'numeric', month:'long', year:'numeric' }); };
+  document.getElementById('pagosLista').innerHTML = l.map(f => `
+    <div class="fila">
+      <div class="c">${bhEsc(f.concepto || 'Pago')}<small>${fecha(f.fecha)}</small></div>
+      <div class="i">${(Number(f.importe) || 0).toLocaleString('es-ES')} €<span class="e ${f.pagado ? 'ok' : 'pe'}">${f.pagado ? 'Pagado' : 'Pendiente'}</span></div>
+    </div>`).join('');
+}
+
+function docCard(p, necesario){
+  const ok = docHecho(p);
+  const link = /^https:\/\//.test(String(p.file_link || '')) ? bhEsc(p.file_link) : '';
+  const id = Number(p.id);
+  const desc = p.nota || p.descrizione || '';
+  const agencia = p.aporta === 'Agencia';
+  return `
+      <div class="doc-card ${ok ? 'done' : ''} ${necesario ? 'need' : ''}">
+        <div class="doc-icon">${ok ? '✓' : (agencia ? '·' : '!')}</div>
+        <div class="doc-info">
+          <strong>${bhEsc(p.nome_punto)}</strong>
+          ${desc ? `<div class="desc">${bhEsc(desc)}</div>` : ''}
+          ${ok && link ? `<a class="filelink" href="${link}" target="_blank" rel="noopener">Ver documento subido</a>` : ''}
+        </div>
+        ${agencia ? '' : `<input type="file" id="upload-${id}" style="display:none;" accept=".pdf,.png,.jpg,.jpeg" onchange="carica(${id})">
+        <button class="doc-btn ${ok ? 'secondary' : ''}" onclick="document.getElementById('upload-${id}').click()">${ok ? 'Reemplazar' : 'Subir'}</button>`}
+      </div>`;
+}
+
 function renderChecklist(){
   const lista = document.getElementById('lista');
   const punti = checklistData;
@@ -535,24 +747,21 @@ function renderChecklist(){
     return;
   }
 
-  const hechos = punti.filter(p => p.stato === 'Caricato' || p.stato === 'Approvato').length;
+  const hechos = punti.filter(docHecho).length;
   updateRing(hechos, punti.length);
 
-  lista.innerHTML = punti.map(p => {
-    const ok = p.stato === 'Caricato' || p.stato === 'Approvato';
-    return `
-      <div class="doc-card ${ok ? 'done' : ''}">
-        <div class="doc-icon">${ok ? '✓' : '!'}</div>
-        <div class="doc-info">
-          <strong>${p.nome_punto}</strong>
-          ${p.nota ? `<div class="desc">${p.nota}</div>` : (p.descrizione ? `<div class="desc">${p.descrizione}</div>` : '')}
-          ${ok && p.file_link ? `<a class="filelink" href="${p.file_link}" target="_blank">Ver documento subido</a>` : ''}
-        </div>
-        <input type="file" id="upload-${p.id}" style="display:none;" accept=".pdf,.png,.jpg,.jpeg" onchange="carica(${p.id})">
-        <button class="doc-btn ${ok ? 'secondary' : ''}" onclick="document.getElementById('upload-${p.id}').click()">${ok ? 'Reemplazar' : 'Subir'}</button>
-      </div>
-    `;
-  }).join('');
+  const tuyos = punti.filter(p => p.aporta !== 'Agencia');
+  const pendientes = tuyos.filter(p => !docHecho(p));
+  const entregados = tuyos.filter(docHecho);
+  const agencia = punti.filter(p => p.aporta === 'Agencia');
+  let h = '';
+  h += pendientes.length
+    ? `<div class="bh-docs-h need">Documentos que tienes que subir (${pendientes.length})</div>` + pendientes.map(p => docCard(p, true)).join('')
+    : `<div class="bh-docs-h" style="color:#2e7d4f;">Has entregado todos tus documentos. ¡Gracias!</div>`;
+  if(entregados.length) h += `<div class="bh-docs-h">Ya entregados (${entregados.length})</div>` + entregados.map(p => docCard(p, false)).join('');
+  if(agencia.length) h += `<div class="bh-docs-h">Los gestiona Bella Home (${agencia.length})</div>` + agencia.map(p => docCard(p, false)).join('');
+  lista.innerHTML = h;
+  actualizarCtaDocs();
 }
 
 function updateRing(hechos, total){
