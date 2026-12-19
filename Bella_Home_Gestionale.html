@@ -111,6 +111,27 @@
   .subsection.navy{background:#eef1f6; border:1px solid #d9dfea;}
   .subsection h4{margin:0 0 14px 0; font-size:12px; letter-spacing:1px; text-transform:uppercase; color:var(--navy); opacity:0.75;}
   .formcard.open{display:block;}
+  .bh-doc-sum{font-size:12px;color:var(--muted-d);margin-bottom:6px;}
+  .bh-doc-bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-bottom:8px;}
+  .bh-doc-bar i{display:block;height:100%;background:var(--gold);}
+  .bh-doc-grp{font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin:10px 0 6px;}
+  .bh-doc-grp.cli{color:#9c4a3a;} .bh-doc-grp.age{color:var(--muted-d);}
+  .bh-doc{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:7px;font-size:12.5px;background:var(--white);}
+  .bh-doc.cli.pend{border-left:4px solid #c0563f;background:#fdf6f4;}
+  .bh-doc.age.pend{border-left:4px solid var(--line);}
+  .bh-doc.done{border-left:4px solid var(--success);}
+  .bh-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px;}
+  .bh-chip{font-size:11.5px;padding:5px 10px;border-radius:20px;border:1px dashed var(--gold-d);color:var(--gold-d);background:var(--white);cursor:pointer;}
+  .bh-chip:hover{background:#fbf5e8;}
+  .bh-aporta{font-size:10px;font-weight:600;padding:2px 7px;border-radius:6px;background:#fbe9e5;color:#9c4a3a;margin-left:6px;white-space:nowrap;}
+  .bh-aporta.a{background:#eef1f6;color:#4b5563;}
+  .bh-plan{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:8px;}
+  .bh-plan th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted-d);padding:6px 4px;border-bottom:1px solid var(--line);}
+  .bh-plan td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:middle;}
+  .bh-plan input,.bh-plan select{padding:6px 7px;font-size:12.5px;margin:0;width:100%;}
+  .bh-plan td.chk{text-align:center;} .bh-plan td.chk input{width:auto;}
+  .bh-plan-tot{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;gap:10px;flex-wrap:wrap;margin-bottom:8px;}
+  .bh-plan-wrap{overflow-x:auto;}
   .bh-switch{display:inline-flex; align-items:center; gap:7px; cursor:pointer; font-size:11.5px; text-transform:none; letter-spacing:0; margin:0; color:var(--muted-d); user-select:none;}
   .bh-switch input{position:absolute; opacity:0; width:0; height:0;}
   .bh-slider{position:relative; width:34px; height:19px; border-radius:20px; background:var(--line); transition:.2s; flex-shrink:0;}
@@ -446,6 +467,7 @@
               <div><input id="tpl_v_nome" placeholder="Título del documento"></div>
               <div><input id="tpl_v_nota" placeholder="Nota (opcional)"></div>
             </div>
+            <select id="tpl_v_aporta" style="margin-bottom:8px;"><option value="Cliente">Lo sube el cliente</option><option value="Agencia">Lo consigue la agencia</option></select>
             <button class="btn small secondary" onclick="evitarDobleClick(this, () => aggiungiTemplate('Venditore'))">+ Añadir a la lista por defecto</button>
           </div>
           <div>
@@ -455,6 +477,7 @@
               <div><input id="tpl_a_nome" placeholder="Título del documento"></div>
               <div><input id="tpl_a_nota" placeholder="Nota (opcional)"></div>
             </div>
+            <select id="tpl_a_aporta" style="margin-bottom:8px;"><option value="Cliente">Lo sube el cliente</option><option value="Agencia">Lo consigue la agencia</option></select>
             <button class="btn small secondary" onclick="evitarDobleClick(this, () => aggiungiTemplate('Acquirente'))">+ Añadir a la lista por defecto</button>
           </div>
         </div>
@@ -506,11 +529,19 @@
             <div><label>Oferta aceptada (€)</label><input id="dp_offerta_importo" type="text" inputmode="numeric" oninput="recalcolaEconomia()" onfocus="desformatearMoneda(this)" onblur="formatearMoneda(this)"></div>
             <div><label>Fecha de aceptación</label><input id="dp_fecha_aceptacion" type="date"></div>
           </div>
-          <div class="frow">
+          <div style="margin:4px 0 14px 0;">
+            <label>Plan de pagos</label>
+            <div style="font-size:11.5px;color:var(--muted-d);margin-bottom:8px;">Una fila por cada pago (reserva o paga y señal, arras en una o varias entregas, pago en escritura). Se rellena con el esquema estándar; cámbialo solo si el contrato es distinto.</div>
+            <div class="bh-plan-wrap"><table class="bh-plan"><thead><tr><th style="width:17%">Tipo</th><th>Concepto</th><th style="width:15%">Fecha</th><th style="width:14%">A quién</th><th style="width:14%">Importe (€)</th><th style="width:7%">Pagado</th><th style="width:4%"></th></tr></thead><tbody id="dp_plan_body"></tbody></table></div>
+            <div class="bh-plan-tot"><span id="dp_plan_total">—</span>
+              <span style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn small secondary" style="margin:0;" onclick="planAnadirFila()">+ Añadir pago</button><button class="btn small secondary" style="margin:0;" onclick="planEsquemaEstandar(true)">Volver al esquema estándar</button></span>
+            </div>
+          </div>
+          <div class="frow" style="display:none;">
             <div><label>% Arras</label><input id="dp_pct_arras" type="number" value="10" oninput="recalcolaEconomia()"></div>
             <div><label>Valor arras (€) — calculado</label><input id="dp_valor_arras" type="text" disabled style="opacity:0.7;"></div>
           </div>
-          <div class="frow">
+          <div class="frow" style="display:none;">
             <div><label>Importe reserva (€)</label><input id="dp_importe_reserva" type="text" inputmode="numeric" value="3.000" oninput="recalcolaEconomia()" onfocus="desformatearMoneda(this)" onblur="formatearMoneda(this)"></div>
             <div><label>Saldo arras a pagar (€) — calculado</label><input id="dp_saldo_arras" type="text" disabled style="opacity:0.7;"></div>
           </div>
@@ -613,7 +644,21 @@
             <div><label>Número de expediente notarial</label><input id="dp_riferimento_notarile"></div>
           </div>
           <div class="frow">
+            <div><label>Hora de la firma</label><input id="dp_notaria_hora" type="time"></div>
+            <div></div>
+          </div>
+          <div class="frow">
             <div style="grid-column:1/-1;"><label>Notas</label><input id="dp_note_notarili"></div>
+          </div>
+          <div style="font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--navy);opacity:.75;margin:6px 0 4px;">Qué traer a la notaría · lo ven los clientes en su página</div>
+          <div style="font-size:11.5px;color:var(--muted-d);margin-bottom:8px;">La lista estándar sale sola. Añade aquí lo que haga falta en esta compraventa. En su página, cada cliente puede guardar la firma en el calendario del móvil con un aviso el día antes.</div>
+          <div class="frow" style="align-items:start;">
+            <div><div style="font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:4px;">Vendedor</div><div id="dp_notaria_v"></div></div>
+            <div><div style="font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:4px;">Comprador</div><div id="dp_notaria_c"></div></div>
+          </div>
+          <div class="frow" style="align-items:end;margin-top:8px;">
+            <div><input id="dp_notaria_nueva" placeholder="Añadir otra cosa que traer…" onkeydown="if(event.key==='Enter'){event.preventDefault();notariaAnadir();}"></div>
+            <div style="display:flex;gap:6px;"><select id="dp_notaria_per"><option value="Venditore">Vendedor</option><option value="Acquirente">Comprador</option><option value="Entrambi">Ambos</option></select><button class="btn small secondary" style="margin:0;white-space:nowrap;" onclick="notariaAnadir()">+ Añadir</button></div>
           </div>
         </div>
 
@@ -707,8 +752,11 @@
             </select></div>
           </div>
           <div class="frow" style="margin-bottom:14px;">
-            <div style="grid-column:1/-1;"><input id="dp_nuovo_punto_nota" placeholder="Nota (opcional)"></div>
+            <div><input id="dp_nuovo_punto_nota" placeholder="Nota para el cliente (opcional)"></div>
+            <div><select id="dp_nuovo_punto_aporta"><option value="Cliente">Lo sube el cliente</option><option value="Agencia">Lo consigue la agencia</option></select></div>
           </div>
+          <div style="font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted-d);">Casos especiales (un clic para añadir)</div>
+          <div class="bh-chips" id="dp_casos_especiales"></div>
           <button class="btn small secondary" style="margin-bottom:0;" onclick="evitarDobleClick(this, aggiungiPuntoChecklist)">+ Añadir documento solicitado</button>
         </div>
 
@@ -1439,6 +1487,10 @@ async function openDetail(praticaId, titolo, venditore, acquirente){
     document.getElementById('dp_note_documenti_scadenza').value = p.note_documenti_scadenza || '';
     document.getElementById('dp_riferimento_notarile').value = p.riferimento_notarile || '';
     document.getElementById('dp_note_notarili').value = p.note_notarili || '';
+    document.getElementById('dp_notaria_hora').value = p.notaria_hora || '';
+    try{ notariaExtra = p.notaria_extra ? JSON.parse(p.notaria_extra) : []; }catch(e){ notariaExtra = []; }
+    if(!Array.isArray(notariaExtra)) notariaExtra = [];
+    notariaRender();
 
     document.getElementById('dp_reserva_destinatario').value = p.reserva_destinatario || '';
     document.getElementById('dp_reserva_fecha_deposito').value = p.reserva_fecha_deposito || '';
@@ -1461,6 +1513,7 @@ async function openDetail(praticaId, titolo, venditore, acquirente){
     document.getElementById('dp_nota_arras').value = p.nota_arras || '';
     document.getElementById('dp_arras_fecha_firma').value = p.arras_fecha_firma || '';
     document.getElementById('dp_arras_fecha_deposito').value = p.arras_fecha_deposito || '';
+    planCargar(p);
 
     const propSel = proprietaCache.find(x => String(x.id) === String(p.proprieta_id));
     document.getElementById('dp_precio_venta').value = propSel && propSel.prezzo_richiesto ? Number(propSel.prezzo_richiesto).toLocaleString('es-ES') : '';
@@ -1650,6 +1703,9 @@ async function salvaModificaPratica(silencioso){
       personas_comprador: dpPersonasCompradorTxt,
       personas_notario: dpPersonasNotarioTxt,
       personas_extra_json: JSON.stringify(personasExtra),
+      piano_pagamenti: planSincronizarCampos(),
+      notaria_extra: JSON.stringify(notariaExtra),
+      notaria_hora: document.getElementById('dp_notaria_hora').value,
       offerta_importo: soloDigitos(document.getElementById('dp_offerta_importo').value),
       fecha_aceptacion: document.getElementById('dp_fecha_aceptacion').value,
       pct_arras: document.getElementById('dp_pct_arras').value,
@@ -1734,40 +1790,91 @@ async function loadChecklistForDetail(praticaId){
     const punti = await apiGet('bella-checklist-list?pratica_id=' + praticaId);
     const delVendedor = punti.filter(p => p.per_chi === 'Venditore' || p.per_chi === 'Entrambi');
     const delComprador = punti.filter(p => p.per_chi === 'Acquirente' || p.per_chi === 'Entrambi');
-    boxV.innerHTML = renderChecklistColumna(delVendedor);
-    boxA.innerHTML = renderChecklistColumna(delComprador);
+    boxV.innerHTML = renderChecklistColumna(delVendedor, 'Venditore');
+    boxA.innerHTML = renderChecklistColumna(delComprador, 'Acquirente');
+    renderCasosEspeciales();
   }catch(e){
     boxV.innerHTML = '<div class="empty">Error: ' + e.message + '</div>';
     boxA.innerHTML = '<div class="empty">Error: ' + e.message + '</div>';
   }
 }
 
-function renderChecklistColumna(punti){
+function bhEsc(v){ return String(v === undefined || v === null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function bhDocHecho(p){ return p.stato === 'Caricato' || p.stato === 'Approvato'; }
+
+function renderChecklistColumna(punti, quien){
   if(!punti.length) return '<div class="empty">Ningún documento</div>';
-  return punti.map(p => `
-    <div style="padding:8px 0; border-bottom:1px solid var(--line); font-size:12.5px;">
+  const cli = punti.filter(p => p.aporta !== 'Agencia');
+  const age = punti.filter(p => p.aporta === 'Agencia');
+  const ord = l => l.slice().sort((x, y) => Number(bhDocHecho(x)) - Number(bhDocHecho(y)));
+  const pendCli = cli.filter(p => !bhDocHecho(p)).length;
+  const hechos = punti.filter(bhDocHecho).length;
+  const pct = Math.round(hechos / punti.length * 100);
+  const sujeto = quien === 'Acquirente' ? 'El comprador' : 'El vendedor';
+  let h = `<div class="bh-doc-sum">${pendCli ? `${sujeto} tiene que subir <b>${pendCli} de ${cli.length}</b> documentos` : `${sujeto} ya ha entregado todo lo suyo`} · ${hechos}/${punti.length} en total</div><div class="bh-doc-bar"><i style="width:${pct}%"></i></div>`;
+  if(cli.length) h += `<div class="bh-doc-grp cli">● Los sube ${quien === 'Acquirente' ? 'el comprador' : 'el vendedor'}</div>` + ord(cli).map(p => renderDocItem(p, 'cli')).join('');
+  if(age.length) h += `<div class="bh-doc-grp age">● Los consigue la agencia</div>` + ord(age).map(p => renderDocItem(p, 'age')).join('');
+  return h;
+}
+
+function renderDocItem(p, tipo){
+  const hecho = bhDocHecho(p);
+  const id = Number(p.id);
+  const nome = bhEsc(p.nome_punto);
+  const nomeJs = nome.replace(/'/g, '');
+  const link = /^https:\/\//.test(String(p.file_link || '')) ? bhEsc(p.file_link) : '';
+  return `
+    <div class="bh-doc ${tipo} ${hecho ? 'done' : 'pend'}">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
         <div>
-          <strong>${p.nome_punto}</strong>
-          ${p.nota ? `<div style="color:var(--muted-d); font-size:11px; margin-top:1px;">${p.nota}</div>` : ''}
+          <strong>${nome}</strong>
+          ${p.nota ? `<div style="color:var(--muted-d); font-size:11px; margin-top:1px;">${bhEsc(p.nota)}</div>` : ''}
+          ${p.per_chi === 'Entrambi' ? '<span style="color:var(--muted-d); font-size:10px;">Ambos</span>' : ''}
         </div>
         <span style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
-          <span class="badge ${p.stato === 'Caricato' || p.stato === 'Approvato' ? 'disponible' : 'reservado'}">${p.stato === 'Caricato' ? 'Subido' : p.stato === 'Approvato' ? 'Aprobado' : 'Pendiente'}</span>
-          <span title="Eliminar esta voz de la checklist (y el archivo, si lo hay)" style="cursor:pointer; color:var(--danger); font-size:14px;" onclick="eliminaVoceChecklist(${p.id}, '${p.nome_punto.replace(/'/g,"")}')">🗑</span>
+          <span class="badge ${hecho ? 'disponible' : 'reservado'}">${p.stato === 'Caricato' ? 'Subido' : p.stato === 'Approvato' ? 'Aprobado' : 'Pendiente'}</span>
+          <span title="Eliminar esta voz de la checklist (y el archivo, si lo hay)" style="cursor:pointer; color:var(--danger); font-size:14px;" onclick="eliminaVoceChecklist(${id}, '${nomeJs}')">🗑</span>
         </span>
       </div>
-      ${p.per_chi === 'Entrambi' ? '<span style="color:var(--muted-d); font-size:10px;">Ambos</span>' : ''}
-      ${p.file_link ? `<div style="display:flex; align-items:center; gap:6px;"><a href="${p.file_link}" target="_blank" style="font-size:11px;color:var(--gold-d);">Ver documento subido</a><span title="Quitar solo el archivo (la voz seguirá pendiente)" style="cursor:pointer; color:var(--muted-d); font-size:12px;" onclick="eliminaSoloArchivo(${p.id}, '${p.nome_punto.replace(/'/g,"")}')">✕</span></div>` : ''}
-      <div style="display:flex; gap:6px; margin-top:6px;">
-        <input type="file" id="upload-${p.id}" style="display:none;" accept=".pdf,.png,.jpg,.jpeg" onchange="caricaDocumentoChecklist(${p.id})">
-        <button class="btn small secondary" style="margin-top:0;" onclick="document.getElementById('upload-${p.id}').click()">Subir</button>
-        ${p.file_link ? '' : `<label class="bh-switch" title="Márcalo si ya has puesto el documento en la carpeta de Drive a mano">
-          <input type="checkbox" ${p.stato === 'Caricato' || p.stato === 'Approvato' ? 'checked' : ''} onchange="marcarDocumentoPresente(${p.id}, this)">
+      ${link ? `<div style="display:flex; align-items:center; gap:6px;"><a href="${link}" target="_blank" rel="noopener" style="font-size:11px;color:var(--gold-d);">Ver documento subido</a><span title="Quitar solo el archivo (la voz seguirá pendiente)" style="cursor:pointer; color:var(--muted-d); font-size:12px;" onclick="eliminaSoloArchivo(${id}, '${nomeJs}')">✕</span></div>` : ''}
+      <div style="display:flex; gap:8px; margin-top:6px; align-items:center; flex-wrap:wrap;">
+        <input type="file" id="upload-${id}" style="display:none;" accept=".pdf,.png,.jpg,.jpeg" onchange="caricaDocumentoChecklist(${id})">
+        <button class="btn small secondary" style="margin-top:0;" onclick="document.getElementById('upload-${id}').click()">Subir</button>
+        ${link ? '' : `<label class="bh-switch" title="Márcalo si ya has puesto el documento en la carpeta de Drive a mano">
+          <input type="checkbox" ${hecho ? 'checked' : ''} onchange="marcarDocumentoPresente(${id}, this)">
           <span class="bh-slider"></span><span class="bh-switch-t">Ya está en la carpeta</span>
         </label>`}
       </div>
-    </div>
-  `).join('');
+    </div>`;
+}
+
+const BH_CASOS_ESPECIALES = [
+  { n:'Contrato de alquiler', nota:'Si el inmueble está alquilado', per:'Venditore', a:'Cliente' },
+  { n:'Certificado de deuda hipotecaria', nota:'Para cancelar la hipoteca en la firma', per:'Venditore', a:'Cliente' },
+  { n:'Poder notarial', nota:'Si firma un representante', per:'Entrambi', a:'Cliente' },
+  { n:'Modelo 211 (vendedor no residente)', nota:'Retención del 3 % del precio', per:'Venditore', a:'Agencia' },
+  { n:'ITE (inspección técnica del edificio)', nota:'Si el edificio la tiene', per:'Venditore', a:'Cliente' },
+  { n:'VPO: autorización y precio máximo', nota:'Vivienda de protección oficial', per:'Venditore', a:'Cliente' },
+  { n:'Certificado de derramas pendientes', nota:'Lo emite el administrador de la finca', per:'Venditore', a:'Cliente' },
+  { n:'Fosa séptica / pozo / aljibe: documentación', nota:'Si el inmueble los tiene', per:'Venditore', a:'Cliente' },
+  { n:'Licencia de segregación', nota:'Si la parcela se ha dividido', per:'Venditore', a:'Cliente' },
+  { n:'Documentación de la hipoteca (FEIN)', nota:'Si el comprador financia la compra', per:'Acquirente', a:'Cliente' }
+];
+function renderCasosEspeciales(){
+  const box = document.getElementById('dp_casos_especiales');
+  if(!box) return;
+  box.innerHTML = BH_CASOS_ESPECIALES.map((c, i) => `<span class="bh-chip" onclick="anadirCasoEspecial(${i}, this)">+ ${bhEsc(c.n)}</span>`).join('');
+}
+async function anadirCasoEspecial(i, el){
+  const c = BH_CASOS_ESPECIALES[i];
+  if(!c || !currentPraticaId || el.dataset.busy) return;
+  el.dataset.busy = '1'; el.style.opacity = '.5';
+  try{
+    await apiPost('bella-checklist-add', { pratica_id: currentPraticaId, nome_punto: c.n, nota: c.nota, per_chi: c.per, aporta: c.a });
+    showToast('Añadido: ' + c.n, true);
+    loadChecklistForDetail(currentPraticaId);
+  }catch(e){ showToast('Error: ' + e.message, false); }
+  finally{ delete el.dataset.busy; el.style.opacity = ''; }
 }
 
 async function marcarDocumentoPresente(checklistId, el){
@@ -1823,7 +1930,8 @@ async function aggiungiPuntoChecklist(){
       pratica_id: currentPraticaId,
       nome_punto: nome,
       nota: document.getElementById('dp_nuovo_punto_nota').value.trim(),
-      per_chi: document.getElementById('dp_nuovo_punto_per').value
+      per_chi: document.getElementById('dp_nuovo_punto_per').value,
+      aporta: document.getElementById('dp_nuovo_punto_aporta').value
     });
     document.getElementById('dp_nuovo_punto_nome').value = '';
     document.getElementById('dp_nuovo_punto_nota').value = '';
@@ -1848,6 +1956,7 @@ let dpSinReserva = false;
 async function marcarSinReserva(){
   if(!confirm('¿Confirmas que las partes han acordado prescindir de la reserva y pasar directamente a las arras?')) return;
   dpSinReserva = true;
+  planFilas = planFilas.filter(f => f.tipo !== 'reserva'); planRender();
   document.getElementById('dp_nota_reserva').value = 'Por mutuo acuerdo entre las partes, se ha prescindido de la reserva y se ha pasado directamente a la firma de las arras.';
   showToast('Marcado como "Sin reserva"', true);
   try{ await salvaModificaPratica(true); }catch(e){ showToast('Error al guardar: ' + e.message, false); }
@@ -1916,7 +2025,145 @@ function recalcolaLiquidacion(){
   document.getElementById('dp_resumen_neto').textContent = neto.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' €';
 }
 
+
+// ===== Qué traer a la notaría =====
+// Lista estándar (igual en la página de los clientes) + voces extra de cada compraventa
+const NOTARIA_ESTANDAR = {
+  Venditore: [
+    { t:'DNI / NIE original' },
+    { t:'Escritura de propiedad original' },
+    { t:'Último recibo del IBI' },
+    { t:'Certificado de deuda cero de la comunidad' },
+    { t:'Certificado de eficiencia energética' },
+    { t:'Llaves del inmueble' },
+    { t:'Últimas facturas de luz y agua', n:'Para el cambio de titular' }
+  ],
+  Acquirente: [
+    { t:'DNI / NIE original' },
+    { t:'Cheque bancario o justificante de la transferencia', n:'Por el importe que se paga en la firma' },
+    { t:'Justificantes de la reserva y de las arras' }
+  ]
+};
+let notariaExtra = []; // [{ t, per: Venditore|Acquirente|Entrambi }]
+function notariaRender(){
+  const col = per => {
+    const est = NOTARIA_ESTANDAR[per].map(x => `<div style="font-size:12.5px;padding:4px 0;border-bottom:1px solid var(--line);">${bhEsc(x.t)}${x.n ? `<span style="color:var(--muted-d);font-size:11px;"> · ${bhEsc(x.n)}</span>` : ''}</div>`).join('');
+    const ext = notariaExtra.map((x, i) => ({ x, i })).filter(o => o.x.per === per || o.x.per === 'Entrambi')
+      .map(o => `<div style="font-size:12.5px;padding:4px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:6px;"><span>${bhEsc(o.x.t)} <span style="font-size:10px;font-weight:700;color:var(--gold-d);text-transform:uppercase;">extra${o.x.per === 'Entrambi' ? ' · ambos' : ''}</span></span><span title="Quitar" style="cursor:pointer;color:var(--danger);" onclick="notariaQuitar(${o.i})">✕</span></div>`).join('');
+    return est + ext;
+  };
+  document.getElementById('dp_notaria_v').innerHTML = col('Venditore');
+  document.getElementById('dp_notaria_c').innerHTML = col('Acquirente');
+}
+function notariaAnadir(){
+  const el = document.getElementById('dp_notaria_nueva');
+  const t = el.value.trim();
+  if(!t) return;
+  notariaExtra.push({ t: t.slice(0, 120), per: document.getElementById('dp_notaria_per').value });
+  el.value = '';
+  notariaRender();
+  showToast('Añadido. Pulsa "Guardar cambios" para que lo vean los clientes.', true);
+}
+function notariaQuitar(i){
+  notariaExtra.splice(i, 1);
+  notariaRender();
+}
+
+// ===== Plan de pagos flexible =====
+// Cada fila: { tipo: reserva|arras|escritura|otro, concepto, fecha, a: Agencia|Vendedor, importe, pagado }
+// Los campos antiguos (importe_reserva, % arras) se calculan desde el plan para que la Timeline
+// y los pasos de la Home sigan funcionando igual.
+const PLAN_TIPOS = { reserva:'Reserva', arras:'Arras', escritura:'Escritura', otro:'Otro' };
+let planFilas = [];
+
+function planOferta(){ return Number(soloDigitos(document.getElementById('dp_offerta_importo').value)) || 0; }
+function planEsquemaEstandar(preguntar){
+  if(preguntar && planFilas.length && !confirm('¿Sustituir el plan actual por el esquema estándar (reserva 3.000 €, arras hasta el 10 %, resto en escritura)?')) return;
+  const of = planOferta();
+  const reserva = 3000;
+  const arras = Math.max(0, Math.round(of * 0.10) - reserva);
+  planFilas = [
+    { tipo:'reserva', concepto:'Reserva', fecha:'', a:'Agencia', importe:reserva, pagado:false },
+    { tipo:'arras', concepto:'Arras (hasta el 10 %)', fecha: document.getElementById('dp_arras_fecha_firma').value || '', a:'Vendedor', importe:arras, pagado:false },
+    { tipo:'escritura', concepto:'Pago en escritura', fecha: document.getElementById('dp_data_firma').value || '', a:'Vendedor', importe:Math.max(0, of - reserva - arras), pagado:false }
+  ];
+  planRender();
+}
+function planCargar(p){
+  let l = [];
+  try{ l = p.piano_pagamenti ? JSON.parse(p.piano_pagamenti) : []; }catch(e){ l = []; }
+  if(Array.isArray(l) && l.length){ planFilas = l; planRender(); return; }
+  // Compraventas antiguas: el plan se construye con los campos de siempre
+  const of = Number(p.offerta_importo) || 0;
+  const reserva = p.sin_reserva === 'Si' ? 0 : (Number(p.importe_reserva) || 3000);
+  const valorArras = Math.round(of * (Number(p.pct_arras) || 10) / 100);
+  planFilas = [];
+  if(reserva) planFilas.push({ tipo:'reserva', concepto:'Reserva', fecha:p.reserva_fecha_deposito || '', a:p.reserva_destinatario || 'Agencia', importe:reserva, pagado:!!p.reserva_fecha_deposito });
+  planFilas.push({ tipo:'arras', concepto:'Arras', fecha:p.arras_fecha_firma || '', a:p.arras_destinatario || 'Vendedor', importe:Math.max(0, valorArras - reserva), pagado:!!p.arras_fecha_deposito });
+  planFilas.push({ tipo:'escritura', concepto:'Pago en escritura', fecha:p.data_firma || '', a:'Vendedor', importe:Math.max(0, of - valorArras), pagado:false });
+  if(!of) planFilas.forEach(f => { if(f.tipo !== 'reserva') f.importe = 0; });
+  planRender();
+}
+function planAnadirFila(){
+  planFilas.push({ tipo:'arras', concepto:'Arras · nueva entrega', fecha:'', a:'Vendedor', importe:0, pagado:false });
+  planRender();
+}
+function planQuitarFila(i){
+  if(!confirm('¿Quitar este pago del plan?')) return;
+  planFilas.splice(i, 1); planRender();
+}
+function planCambio(i, campo, el){
+  const f = planFilas[i]; if(!f) return;
+  if(campo === 'importe') f.importe = Number(soloDigitos(el.value)) || 0;
+  else if(campo === 'pagado') f.pagado = el.checked;
+  else f[campo] = el.value;
+  planTotales();
+}
+function planRender(){
+  const body = document.getElementById('dp_plan_body'); if(!body) return;
+  body.innerHTML = planFilas.map((f, i) => `<tr>
+    <td><select onchange="planCambio(${i},'tipo',this)">${Object.keys(PLAN_TIPOS).map(k => `<option value="${k}" ${f.tipo === k ? 'selected' : ''}>${PLAN_TIPOS[k]}</option>`).join('')}</select></td>
+    <td><input value="${bhEsc(f.concepto)}" oninput="planCambio(${i},'concepto',this)"></td>
+    <td><input type="date" value="${bhEsc(f.fecha)}" onchange="planCambio(${i},'fecha',this)"></td>
+    <td><select onchange="planCambio(${i},'a',this)"><option value="Agencia" ${f.a === 'Agencia' ? 'selected' : ''}>Agencia</option><option value="Vendedor" ${f.a !== 'Agencia' ? 'selected' : ''}>Vendedor</option></select></td>
+    <td><input inputmode="numeric" value="${f.importe ? Number(f.importe).toLocaleString('es-ES') : ''}" onfocus="desformatearMoneda(this)" onblur="formatearMoneda(this)" oninput="planCambio(${i},'importe',this)"></td>
+    <td class="chk"><input type="checkbox" ${f.pagado ? 'checked' : ''} onchange="planCambio(${i},'pagado',this)" title="Pagado"></td>
+    <td><span title="Quitar" style="cursor:pointer;color:var(--danger);" onclick="planQuitarFila(${i})">✕</span></td>
+  </tr>`).join('') || '<tr><td colspan="7" class="empty">Sin pagos. Pulsa "Volver al esquema estándar".</td></tr>';
+  planTotales();
+}
+function planTotales(){
+  const el = document.getElementById('dp_plan_total'); if(!el) return;
+  const tot = planFilas.reduce((a, f) => a + (Number(f.importe) || 0), 0);
+  const pag = planFilas.filter(f => f.pagado).reduce((a, f) => a + (Number(f.importe) || 0), 0);
+  const of = planOferta();
+  const fmt = n => n.toLocaleString('es-ES') + ' €';
+  let msg = `Total <b>${fmt(tot)}</b> · pagado ${fmt(pag)}`;
+  if(of){
+    const dif = of - tot;
+    msg += dif === 0 ? ' · <span style="color:var(--success);">✓ coincide con la oferta</span>'
+                     : ` · <span style="color:var(--danger);">${dif > 0 ? 'faltan' : 'sobran'} ${fmt(Math.abs(dif))} respecto a la oferta</span>`;
+  }
+  el.innerHTML = msg;
+  planSincronizarCampos();
+}
+// Calcula los campos de siempre a partir del plan y devuelve el plan como texto para guardarlo
+function planSincronizarCampos(){
+  const of = planOferta();
+  const reserva = planFilas.filter(f => f.tipo === 'reserva').reduce((a, f) => a + (Number(f.importe) || 0), 0);
+  const arras = planFilas.filter(f => f.tipo === 'arras').reduce((a, f) => a + (Number(f.importe) || 0), 0);
+  document.getElementById('dp_importe_reserva').value = reserva.toLocaleString('es-ES');
+  if(of) document.getElementById('dp_pct_arras').value = Math.round((reserva + arras) / of * 10000) / 100;
+  const fr = planFilas.find(f => f.tipo === 'reserva');
+  const fa = planFilas.find(f => f.tipo === 'arras');
+  if(fr) document.getElementById('dp_reserva_destinatario').value = fr.a;
+  if(fa) document.getElementById('dp_arras_destinatario').value = fa.a;
+  return JSON.stringify(planFilas);
+}
+
 function recalcolaEconomia(){
+  if(!planFilas.length && planOferta()) planEsquemaEstandar(false);
+  planTotales();
   const oferta = Number(soloDigitos(document.getElementById('dp_offerta_importo').value)) || 0;
   const pct = parseFloat(document.getElementById('dp_pct_arras').value) || 0;
   const reserva = Number(soloDigitos(document.getElementById('dp_importe_reserva').value)) || 0;
@@ -1997,10 +2244,10 @@ function renderTemplateColumna(items){
   return items.map(i => `
     <div style="padding:8px 0; border-bottom:1px solid var(--line); font-size:12.5px; display:flex; justify-content:space-between; align-items:flex-start;">
       <div>
-        <strong>${i.nome_punto}</strong>
-        ${i.nota ? `<div style="color:var(--muted-d); font-size:11px; margin-top:1px;">${i.nota}</div>` : ''}
+        <strong>${bhEsc(i.nome_punto)}</strong><span class="bh-aporta ${i.aporta === 'Agencia' ? 'a' : ''}">${i.aporta === 'Agencia' ? 'Agencia' : 'Cliente'}</span>
+        ${i.nota ? `<div style="color:var(--muted-d); font-size:11px; margin-top:1px;">${bhEsc(i.nota)}</div>` : ''}
       </div>
-      <span title="Eliminar de la lista por defecto" style="cursor:pointer; color:var(--danger); font-size:14px;" onclick="eliminaTemplate(${i.id}, '${i.nome_punto.replace(/'/g,"")}')">🗑</span>
+      <span title="Eliminar de la lista por defecto" style="cursor:pointer; color:var(--danger); font-size:14px;" onclick="eliminaTemplate(${Number(i.id)}, '${bhEsc(i.nome_punto).replace(/'/g,"")}')">🗑</span>
     </div>
   `).join('');
 }
@@ -2009,7 +2256,7 @@ async function aggiungiTemplate(perChi){
   const nome = document.getElementById(pref + 'nome').value.trim();
   if(!nome){ showToast('Escribe el nombre del documento', false); return; }
   try{
-    await apiPost('bella-template-add', { nome_punto: nome, nota: document.getElementById(pref + 'nota').value.trim(), per_chi: perChi });
+    await apiPost('bella-template-add', { nome_punto: nome, nota: document.getElementById(pref + 'nota').value.trim(), per_chi: perChi, aporta: document.getElementById(pref + 'aporta').value });
     document.getElementById(pref + 'nome').value = '';
     document.getElementById(pref + 'nota').value = '';
     showToast('Añadido a la lista por defecto', true);
